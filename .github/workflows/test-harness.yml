@@ -1,0 +1,42 @@
+name: Test Harness
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-harness:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: false
+          swap-storage: true
+
+      - uses: actions/checkout@v4
+
+      - name: Pull container image
+        run: docker pull doxtr/reactor:0.1.9
+
+      - name: Run PDF theme tests (light + dark LuaLaTeX compile)
+        run: |
+          docker run --rm \
+            -v ${{ github.workspace }}:/workspaces/docs \
+            -w /workspaces/docs \
+            doxtr/reactor:0.1.9 \
+            bash -c '
+              set -euo pipefail
+              pip install --upgrade doxtr-theme-core doxtr-theme-aubergine "doxtr-pdf-theme-core>=2.0.0"
+              pip install -e /workspaces/docs
+              pip install pytest
+              python -m pytest tests/ -v --tb=short
+            '

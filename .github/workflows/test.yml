@@ -26,6 +26,8 @@ jobs:
       - name: Build package
         run: python -m build
       - name: Install package
-        run: pip install dist/*.whl
+        run: |
+          pip install "doxtr-html-theme-core>=0.2.0"
+          pip install dist/*.whl
       - name: Run tests
         run: python -m pytest tests/ -v --tb=short

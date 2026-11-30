@@ -19,9 +19,15 @@ from doxtr_theme_aubergine import (
     ORANGE_VIBRANT,
     WARM_GREY,
 )
-from doxtr_theme_core import deep_update, get_active_theme, register_renderer
+from doxtr_theme_core import (
+    activate_brand_theme,
+    deep_update,
+    get_active_theme,
+    has_explicit_brand_config,
+    register_renderer,
+)
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 # Backward-compatible exported constants
 ORANGE = ORANGE_VIBRANT
@@ -49,9 +55,20 @@ def _aubergine_need_variant(token: str) -> dict[str, str]:
     }
 
 
-def _build_aubergine_pdf_defaults() -> dict[str, Any]:
+def _apply_brand_fonts(node: Any, sans_font: str, mono_font: str) -> Any:
+    """Adapt Aubergine structural defaults to a foreign ThemeSpec's fonts."""
+    if isinstance(node, dict):
+        return {k: _apply_brand_fonts(v, sans_font, mono_font) for k, v in node.items()}
+    if node == "Ubuntu Mono":
+        return mono_font
+    if node == "Ubuntu":
+        return sans_font
+    return node
+
+
+def _build_aubergine_pdf_defaults(spec: Any = None) -> dict[str, Any]:
     """Return structural Aubergine PDF theme defaults using dark/light ``dd:`` tokens."""
-    return {
+    defaults: dict[str, Any] = {
         "title_page": {
             "template": "default",
             "page_color": "dd:dark_aubergine",
@@ -505,13 +522,27 @@ def _build_aubergine_pdf_defaults() -> dict[str, Any]:
             "after_skip": "1.5em plus 0.5em minus 0.5em",
         },
     }
+    if spec is not None and getattr(spec, "name", None) != "aubergine":
+        defaults["title_page"].update(
+            {
+                "page_color": "dd:primary:darken:35",
+                "title_color": "dd:this:page_color:contrast:fg:page",
+                "subtitle_color": "dd:accent",
+                "author_color": "dd:this:page_color:contrast:fg:page",
+                "date_color": "dd:this:page_color:contrast:fg:page",
+                "release_version_color": "dd:accent",
+            }
+        )
+        fonts = getattr(spec, "fonts", None)
+        sans = getattr(fonts, "sans_font", None) or AUBERGINE_THEME_SPEC.fonts.sans_font
+        mono = getattr(fonts, "mono_font", None) or AUBERGINE_THEME_SPEC.fonts.mono_font
+        defaults = _apply_brand_fonts(defaults, sans, mono)
+    return defaults
 
 
 def _on_config_inited_aubergine_pdf(app: Any, config: Any) -> None:
-    """Apply Aubergine LaTeX structural styles without overriding user settings or foreign brands."""
+    """Apply Aubergine LaTeX structural styles without overriding user settings."""
     active = get_active_theme(config)
-    if active.name not in {"aubergine", "core"}:
-        return
 
     pkg_dir = Path(__file__).parent.resolve()
     existing_paths = list(getattr(config, "doxtr_theme_style_paths", []) or [])
@@ -520,7 +551,11 @@ def _on_config_inited_aubergine_pdf(app: Any, config: Any) -> None:
         config.doxtr_theme_style_paths = [style_path, *existing_paths]
 
     raw_cfg = getattr(config, "_raw_config", None) or {}
-    if not raw_cfg.get("doxtr_main_font") and not getattr(config, "doxtr_main_font", None):
+    if (
+        active.name in {"aubergine", "core"}
+        and not raw_cfg.get("doxtr_main_font")
+        and not getattr(config, "doxtr_main_font", None)
+    ):
         config.doxtr_main_font = AUBERGINE_THEME_SPEC.fonts.main_font
         config.doxtr_main_font_options = AUBERGINE_THEME_SPEC.fonts.main_font_options
         config.doxtr_sans_font = AUBERGINE_THEME_SPEC.fonts.sans_font
@@ -528,7 +563,7 @@ def _on_config_inited_aubergine_pdf(app: Any, config: Any) -> None:
         config.doxtr_mono_font_options = AUBERGINE_THEME_SPEC.fonts.mono_font_options
 
     existing_defaults = dict(getattr(config, "doxtr_theme_defaults", {}) or {})
-    merged = deep_update(_build_aubergine_pdf_defaults(), existing_defaults)
+    merged = deep_update(_build_aubergine_pdf_defaults(active), existing_defaults)
     config.doxtr_theme_defaults = merged
 
     raw = raw_cfg
@@ -548,13 +583,12 @@ def setup(app: Any) -> dict[str, Any]:
     """Register the Aubergine PDF renderer on top of ``doxtr-theme-aubergine`` & ``doxtr-pdf-theme-core``."""
     app.setup_extension("doxtr_theme_core")
 
-    raw_cfg = getattr(getattr(app, "config", None), "_raw_config", None) or {}
     if (
         get_active_theme(app.config).name == "core"
-        and not raw_cfg.get("doxtr_theme_brand")
+        and not has_explicit_brand_config(app.config)
         and "doxtr_theme_aubergine" not in getattr(app, "extensions", {})
     ):
-        app.setup_extension("doxtr_theme_aubergine")
+        activate_brand_theme(app, "aubergine")
 
     app.setup_extension("doxtr_pdf_theme_core")
     app.connect("config-inited", _on_config_inited_aubergine_pdf, priority=850)

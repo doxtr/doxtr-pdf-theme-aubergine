@@ -261,3 +261,75 @@ Aubergine Document
         )
         assert (out_light / "aub.pdf").stat().st_size > 1000
         assert (out_dark / "aub.pdf").stat().st_size > 1000
+
+
+def test_mix_and_match_foreign_html_and_shared_color_theme(tmp_path: Path) -> None:
+    from doxtr_theme_core import ColorPalette, FontSpec, ThemeSpec, register_brand_theme
+
+    # 1) Standalone Aubergine PDF + PyData/basic HTML -> no HTML leakage & no HTML autoload
+    foreign_html = "pydata_sphinx_theme" if importlib.util.find_spec("pydata_sphinx_theme") else "basic"
+    src1 = tmp_path / "mix_src"
+    src1.mkdir()
+    (src1 / "conf.py").write_text(
+        f"""
+project = "Mix HTML PDF"
+extensions = ["doxtr_pdf_theme_aubergine"]
+html_theme = "{foreign_html}"
+latex_documents = [("index", "mix.tex", "Mix", "Doxtr", "manual")]
+""",
+        encoding="utf-8",
+    )
+    (src1 / "index.rst").write_text("Mix\n===\n\nBody.\n", encoding="utf-8")
+
+    out_html = tmp_path / "out_mix_html"
+    app_h = Sphinx(str(src1), str(src1), str(out_html), str(tmp_path / "dt_mix_h"), buildername="html")
+    assert "doxtr_html_theme_aubergine" not in app_h.extensions
+    app_h.build(force_all=True)
+    idx_html = (out_html / "index.html").read_text(encoding="utf-8")
+    assert "doxtr-aubergine.css" not in idx_html
+    assert "doxtr-core.css" not in idx_html
+
+    out_tex = tmp_path / "out_mix_tex"
+    app_t = Sphinx(str(src1), str(src1), str(out_tex), str(tmp_path / "dt_mix_t"), buildername="latex")
+    app_t.build(force_all=True)
+    tex = (out_tex / "mix.tex").read_text(encoding="utf-8")
+    assert r"\definecolor{ddpagebackground}" in tex
+
+    # 2) Shared custom color ThemeSpec driving doxtr_core HTML + doxtr_pdf_theme_aubergine PDF
+    register_brand_theme(
+        ThemeSpec(
+            name="teal_layout_mix",
+            light=ColorPalette(primary="#0F4C81", secondary="#0E7490", accent="#D97706", page="#FFFFFF"),
+            dark=ColorPalette(primary="#93C5FD", secondary="#67E8F9", accent="#FBBF24", page="#0F172A"),
+            fonts=FontSpec(main_font="Ubuntu", sans_font="Ubuntu", mono_font="Ubuntu Mono"),
+        )
+    )
+    src2 = tmp_path / "shared_src"
+    src2.mkdir()
+    (src2 / "conf.py").write_text(
+        """
+project = "Shared Color Mixed Layout"
+extensions = ["doxtr_pdf_theme_aubergine"]
+doxtr_theme_brand = "teal_layout_mix"
+html_theme = "doxtr_core"
+latex_documents = [("index", "shared.tex", "Shared", "Doxtr", "manual")]
+""",
+        encoding="utf-8",
+    )
+    (src2 / "index.rst").write_text("Shared\n======\n\nBody.\n", encoding="utf-8")
+
+    out_sh = tmp_path / "out_sh_html"
+    Sphinx(str(src2), str(src2), str(out_sh), str(tmp_path / "dt_sh_h"), buildername="html").build(force_all=True)
+    tokens_css = (out_sh / "_static" / "doxtr-tokens.css").read_text(encoding="utf-8").lower()
+    assert "#0f4c81" in tokens_css
+    assert "doxtr-aubergine.css" not in (out_sh / "index.html").read_text(encoding="utf-8")
+
+    out_st = tmp_path / "out_st_tex"
+    Sphinx(str(src2), str(src2), str(out_st), str(tmp_path / "dt_st_t"), buildername="latex").build(force_all=True)
+    tex_shared = (out_st / "shared.tex").read_text(encoding="utf-8")
+    # Primary #0F4C81 -> rgb(15/255, 76/255, 129/255) = 0.059, 0.298, 0.506
+    c_shared = _extract_tex_rgb_colors(tex_shared)
+    assert c_shared["ddchaptercolor"] == "#0F4C81"
+    assert c_shared["ddsectioncolor"] == "#0E7490"
+    assert c_shared["titlepagecolor"] != "#2C001E"
+    assert get_contrast_ratio(c_shared["ddtitlecolor"], c_shared["titlepagecolor"]) >= 4.5

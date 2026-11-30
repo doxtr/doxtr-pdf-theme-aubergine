@@ -18,16 +18,54 @@ pip install -e /path/to/doxtr_pdf_theme_aubergine
 
 ## Usage
 
+### Standalone PDF (Keep Any HTML/EPUB Theme)
+
 In your Sphinx `conf.py`:
 
 ```python
 extensions = [
     # ... your other extensions ...
-    'doxtr_pdf_theme_aubergine',
+    "doxtr_pdf_theme_aubergine",
 ]
 ```
 
-That's it! The theme loads the core automatically and applies all styling.
+This applies Aubergine LaTeX/PDF styling (via `doxtr-pdf-theme-core`) without changing your `html_theme` or `epub_theme`. For example, you can use `pydata_sphinx_theme` for HTML and Aubergine for PDF:
+
+```python
+extensions = ["doxtr_pdf_theme_aubergine"]
+html_theme = "pydata_sphinx_theme"
+```
+
+### Multi-Format Aubergine Orchestration (HTML + PDF + EPUB)
+
+To style HTML, PDF, and EPUB together with Aubergine:
+
+```python
+extensions = ["doxtr_theme_aubergine"]
+```
+
+## Sharing One Color Theme Across Different Layout Themes
+
+Pair `doxtr_pdf_theme_aubergine` with another HTML or EPUB layout (like `doxtr_core` / `doxtr_epub_core`) while driving all formats from one `doxtr_semantic_palette` or `ThemeSpec`:
+
+```python
+extensions = ["doxtr_pdf_theme_aubergine"]
+html_theme = "doxtr_core"
+epub_theme = "doxtr_epub_core"
+doxtr_semantic_palette = {
+    "primary": "#0F4C81",
+    "secondary": "#1D4ED8",
+    "accent": "#EA580C",
+    "dark": {"primary": "#93C5FD", "page": "#0F172A"},
+}
+```
+
+Or keep the Aubergine brand palette across formats while swapping only the HTML/EPUB layout:
+
+```python
+extensions = ["doxtr_theme_aubergine"]
+html_theme = "doxtr_core"
+```
 
 ## Customization
 
@@ -71,16 +109,18 @@ doxtr_draft = {
 
 ## Color Palette
 
-| Role | Color | Hex |
-|------|-------|-----|
-| Primary (structural) | Aubergine | `#772953` |
-| Secondary (accent) | Orange | `#E95420` |
-| Info | Blue | `#24598F` |
-| Success | Green | `#0E8420` |
-| Warning | Amber | `#CC7900` |
-| Danger | Red | `#C7162B` |
-| Background (dark) | Dark Aubergine | `#2C001E` |
-| Neutral | Warm Grey | `#AEA79F` |
+| Role | Light | Dark |
+|------|-------|------|
+| Primary | `#5B21B6` | `#C4B5FD` |
+| Secondary | `#1D4ED8` | `#60A5FA` |
+| Accent | `#C2410C` | `#FB923C` |
+| Info | `#1D4ED8` | `#60A5FA` |
+| Success | `#15803D` | `#4ADE80` |
+| Warning | `#B45309` | `#FBBF24` |
+| Danger | `#B91C1C` | `#F87171` |
+| Page background | `#FFFFFF` | `#111015` |
+| Title cover background | `#2C001E` | `#1A1120` |
+| Neutral | `#AEA79F` | `#A8A0B2` |
 
 ## Font Stack
 
@@ -92,10 +132,12 @@ doxtr_draft = {
 
 ## Requirements
 
-- Python >= 3.8
-- `doxtr-pdf-theme-core` >= 0.1.10
+- Python >= 3.10
+- `doxtr-theme-core` >= 0.1.0
+- `doxtr-theme-aubergine` >= 0.1.0
+- `doxtr-pdf-theme-core` >= 2.0.0
 - LuaLaTeX (set automatically by the core)
-- Ubuntu font family (pre-installed in the Doxtr Docker image)
+- Ubuntu font family (pre-installed in the Doxtr Reactor container)
 
 ## Creating Your Own Theme
 

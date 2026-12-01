@@ -333,3 +333,82 @@ latex_documents = [("index", "shared.tex", "Shared", "Doxtr", "manual")]
     assert c_shared["ddsectioncolor"] == "#0E7490"
     assert c_shared["titlepagecolor"] != "#2C001E"
     assert get_contrast_ratio(c_shared["ddtitlecolor"], c_shared["titlepagecolor"]) >= 4.5
+
+
+def test_pdf_aubergine_needtable_wcag_and_status_rows(tmp_path: Path) -> None:
+    if importlib.util.find_spec("sphinx_needs") is None:
+        return
+    for scheme in ("light", "dark"):
+        src = tmp_path / f"aub_nt_src_{scheme}"
+        out = tmp_path / f"aub_nt_out_{scheme}"
+        src.mkdir()
+        (src / "conf.py").write_text(
+            f"""
+project = "Aubergine NeedsTable"
+author = "Doxtr"
+extensions = ["doxtr_theme_aubergine", "sphinx_needs"]
+doxtr_color_scheme = {scheme!r}
+latex_documents = [("index", "aubnt.tex", "Aubergine NeedsTable", "Doxtr", "manual")]
+""",
+            encoding="utf-8",
+        )
+        (src / "index.rst").write_text(
+            """
+Aubergine Needs
+===============
+
+.. req:: Aub Req One
+   :id: AUBPDF_001
+   :status: implemented
+
+   Cross ref :need:`AUBPDF_002` and `Docs <https://example.org/>`_.
+
+.. spec:: Aub Spec Two
+   :id: AUBPDF_002
+   :status: open
+   :links: AUBPDF_001
+
+   Open spec.
+
+.. req:: Aub Req Three
+   :id: AUBPDF_003
+   :status: in_progress
+
+   Progress item.
+
+.. needtable:: Aubergine Table
+   :columns: id, title, status, outgoing
+   :style: table
+   :style_row: needs_[[copy('status')]]
+""",
+            encoding="utf-8",
+        )
+        Sphinx(str(src), str(src), str(out), str(tmp_path / f"aub_nt_dt_{scheme}"), buildername="latex").build()
+        tex = (out / "aubnt.tex").read_text(encoding="utf-8")
+        c = _extract_tex_rgb_colors(tex)
+        assert "ddtableborder" in c
+        for tone in ("green", "red", "yellow", "blue", "gray"):
+            assert f"ddneedrow@{tone}" in c
+        assert r"\rowcolor{ddneedrow@green}%" in tex
+        assert r"\rowcolor{ddneedrow@red}%" in tex
+        assert r"\rowcolor{ddneedrow@yellow}%" in tex
+
+        body_fg = c["ddbodytextcolor"]
+        for bg_key in (
+            c["ddpagebackground"],
+            "sphinxTableRowColorOdd",
+            "sphinxTableRowColorEven",
+            "ddneedrow@green",
+            "ddneedrow@red",
+            "ddneedrow@yellow",
+            "ddneedrow@blue",
+            "ddneedrow@gray",
+        ):
+            bg_hex = bg_key if bg_key.startswith("#") else c[bg_key]
+            for fg_hex, lbl in (
+                (body_fg, "body"),
+                (c["InnerLinkColor"], "InnerLink"),
+                (c["OuterLinkColor"], "OuterLink"),
+            ):
+                ratio = get_contrast_ratio(fg_hex, bg_hex)
+                assert ratio >= 4.5, f"[{scheme}] {lbl} ({fg_hex}) on {bg_key} ({bg_hex}) = {ratio:.2f}"

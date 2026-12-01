@@ -27,7 +27,7 @@ from doxtr_theme_core import (
     register_renderer,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 # Backward-compatible exported constants
 ORANGE = ORANGE_VIBRANT
@@ -239,6 +239,7 @@ def _build_aubergine_pdf_defaults(spec: Any = None) -> dict[str, Any]:
             },
             "danger": {
                 "title_icon": r"\faIcon{skull-crossbones}",
+                "title_font": "Ubuntu",
                 "title_background_color": "dd:danger",
                 "title_icon_box_background_color": "dd:danger:darken:20",
                 "title_font_color": "dd:danger:contrast:fg:page",
@@ -366,6 +367,44 @@ def _build_aubergine_pdf_defaults(spec: Any = None) -> dict[str, Any]:
                 "content_font_size": r"\normalsize",
                 "content_font_color": "dd:text",
                 "content_background_color": "dd:surface",
+                "before_skip": "2em plus 0.5em minus 0.5em",
+                "after_skip": "1.5em plus 0.5em minus 0.5em",
+            },
+            "typewriter": {
+                "style": "default",
+                "title_style": "classic",
+                "container_frame": False,
+                "match_text_width": True,
+                "title_icon": r"\faIcon{keyboard}",
+                "title_font": "Ubuntu Mono",
+                "title_font_size": r"\normalsize",
+                "title_color": "dd:surface_alt",
+                "title_font_color": "dd:text",
+                "title_icon_color": "dd:accent",
+                "title_icon_font_size": "",
+                "content_font": "Ubuntu Mono",
+                "content_font_size": r"\normalsize",
+                "content_font_color": "dd:text",
+                "content_background_color": "dd:page",
+                "before_skip": "2em plus 0.5em minus 0.5em",
+                "after_skip": "1.5em plus 0.5em minus 0.5em",
+            },
+            "highlight-section": {
+                "style": "default",
+                "title_style": "classic",
+                "container_frame": False,
+                "match_text_width": False,
+                "title_icon": r"\faIcon{star}",
+                "title_font": "Ubuntu",
+                "title_font_size": r"\large\bfseries",
+                "title_color": "dd:primary",
+                "title_font_color": "dd:primary:contrast:fg:page",
+                "title_icon_color": "dd:accent",
+                "title_icon_font_size": "",
+                "content_font": "",
+                "content_font_size": r"\normalsize",
+                "content_font_color": "dd:text",
+                "content_background_color": "dd:surface_alt",
                 "before_skip": "2em plus 0.5em minus 0.5em",
                 "after_skip": "1.5em plus 0.5em minus 0.5em",
             },
@@ -521,6 +560,70 @@ def _build_aubergine_pdf_defaults(spec: Any = None) -> dict[str, Any]:
             "before_skip": "1.5em plus 0.5em minus 0.5em",
             "after_skip": "1.5em plus 0.5em minus 0.5em",
         },
+        "todo": {
+            "style": "default",
+            "title_icon": r"\faIcon{list-check}",
+            "title_font": "Ubuntu",
+            "title_font_size": r"\large\bfseries",
+            "title_font_color": "dd:warning:contrast:fg:page",
+            "title_background_color": "dd:warning",
+            "content_font": "",
+            "content_font_size": r"\normalsize",
+            "content_font_color": "dd:text",
+            "content_background_color": "dd:surface",
+            "before_skip": "1.5em plus 0.5em minus 0.5em",
+            "after_skip": "1.5em plus 0.5em minus 0.5em",
+        },
+        "topic": {
+            "enabled": True,
+            "style": "default",
+            "title_icon": r"\faIcon{bookmark}",
+            "title_font": "Ubuntu",
+            "title_font_size": r"\large\bfseries",
+            "title_font_color": "dd:primary:contrast:fg:page",
+            "title_icon_color": "dd:accent",
+            "title_background_color": "dd:primary",
+            "border_color": "dd:border",
+            "border_width": "0.8pt",
+            "cutaway_depth": "12pt",
+            "bottom_frame_color": "dd:primary",
+            "bottom_frame_height": "3pt",
+            "cutaway_fill_color": "dd:page",
+            "content_font": "",
+            "content_font_size": r"\normalsize",
+            "content_font_color": "dd:text",
+            "content_background_color": "dd:surface",
+            "box_shadow": False,
+            "before_skip": "1.5em plus 0.5em minus 0.5em",
+            "after_skip": "1.5em plus 0.5em minus 0.5em",
+        },
+        "contents": {
+            "enabled": True,
+            "style": "default",
+            "title_icon": r"\faIcon{list}",
+            "title_font": "Ubuntu",
+            "title_font_size": r"\large\bfseries",
+            "title_font_color": "dd:primary:contrast:fg:page",
+            "title_icon_color": "dd:accent",
+            "title_background_color": "dd:primary",
+            "border_color": "dd:border",
+            "border_width": "0.8pt",
+            "cutaway_depth": "12pt",
+            "bottom_frame_color": "dd:primary",
+            "bottom_frame_height": "3pt",
+            "cutaway_fill_color": "dd:page",
+            "content_font": "",
+            "content_font_size": r"\normalsize",
+            "content_font_color": "dd:text",
+            "content_background_color": "dd:surface",
+            "box_shadow": False,
+            "before_skip": "1.5em plus 0.5em minus 0.5em",
+            "after_skip": "1.5em plus 0.5em minus 0.5em",
+        },
+        "links": {
+            "inner_color": "dd:secondary",
+            "outer_color": "dd:accent",
+        },
     }
     if spec is not None and getattr(spec, "name", None) != "aubergine":
         defaults["title_page"].update(
@@ -533,10 +636,20 @@ def _build_aubergine_pdf_defaults(spec: Any = None) -> dict[str, Any]:
                 "release_version_color": "dd:accent",
             }
         )
+        defaults["draft"]["color"] = "dd:border"
         fonts = getattr(spec, "fonts", None)
         sans = getattr(fonts, "sans_font", None) or AUBERGINE_THEME_SPEC.fonts.sans_font
         mono = getattr(fonts, "mono_font", None) or AUBERGINE_THEME_SPEC.fonts.mono_font
         defaults = _apply_brand_fonts(defaults, sans, mono)
+        heading_fonts = getattr(fonts, "heading_fonts", {}) or {}
+        for lvl in ("chapter", "section", "subsection", "subsubsection"):
+            if heading_fonts.get(lvl) and lvl in defaults["headings"]:
+                defaults["headings"][lvl]["font"] = heading_fonts[lvl]
+                defaults["headings"][lvl]["number_font"] = heading_fonts[lvl]
+        if heading_fonts.get("part"):
+            for k in ("font", "number_font", "number_part_font", "number_number_font"):
+                if k in defaults["parts"]:
+                    defaults["parts"][k] = heading_fonts["part"]
     return defaults
 
 
@@ -552,7 +665,10 @@ def _on_config_inited_aubergine_pdf(app: Any, config: Any) -> None:
 
     raw_cfg = getattr(config, "_raw_config", None) or {}
     if (
-        active.name in {"aubergine", "core"}
+        (
+            active.name == "aubergine"
+            or (active.name == "core" and not has_explicit_brand_config(config))
+        )
         and not raw_cfg.get("doxtr_main_font")
         and not getattr(config, "doxtr_main_font", None)
     ):

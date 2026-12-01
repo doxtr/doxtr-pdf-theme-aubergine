@@ -36,11 +36,12 @@ jobs:
             bash -c '
               set -euo pipefail
               pip install --upgrade \
-                "doxtr-theme-core>=0.3.0" \
+                "doxtr-theme-core>=0.4.0" \
                 "doxtr-theme-aubergine>=0.1.1" \
-                "doxtr-pdf-theme-core>=2.0.1" \
-                "doxtr-html-theme-core>=0.2.0"
+                "doxtr-pdf-theme-core>=2.1.0" \
+                "doxtr-html-theme-core>=0.4.0"
               pip install -e /workspaces/docs
               pip install pytest
+              if ! python -c "import sphinx_needs" 2>/dev/null; then pip install sphinx-needs; fi
               python -m pytest tests/ -v --tb=short
             '

@@ -4,15 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "doxtr-pdf-theme-aubergine"
-version = "0.2.0"
+version = "0.3.0"
 authors = [{ name = "Jens Frey" }]
 description = "A warm, professional PDF theme for Doxtr featuring aubergine and orange tones with the Ubuntu font family."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "doxtr-theme-core>=0.3.0",
+    "doxtr-theme-core>=0.4.0",
     "doxtr-theme-aubergine>=0.1.1",
-    "doxtr-pdf-theme-core>=2.0.1",
+    "doxtr-pdf-theme-core>=2.1.0",
 ]
 classifiers = [
     "Programming Language :: Python :: 3",

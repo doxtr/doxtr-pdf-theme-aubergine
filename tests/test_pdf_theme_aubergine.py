@@ -96,6 +96,14 @@ def _assert_aubergine_tex_wcag(tex: str, mode: str, min_ratio: float = 4.5) -> N
         ("ddtopiccontentfg", "ddtopiccontentbg"),
         ("ddcontentstitlefg", "ddcontentstitlebg"),
         ("ddcontentscontentfg", "ddcontentscontentbg"),
+        ("InnerLinkColor", "ddcontcontentbgdefault"),
+        ("OuterLinkColor", "ddcontcontentbgdefault"),
+        ("InnerLinkColor", "ddcontcontentbghighlightsection"),
+        ("OuterLinkColor", "ddcontcontentbghighlightsection"),
+        ("InnerLinkColor", "ddadmon@generic@contentbg"),
+        ("OuterLinkColor", "ddadmon@generic@contentbg"),
+        ("InnerLinkColor", "ddadmon@generic@contentbgnested"),
+        ("OuterLinkColor", "ddadmon@generic@contentbgnested"),
     ]
 
     for adm in (
@@ -175,6 +183,11 @@ Aubergine Document
 
    def color() -> str:
        return "aubergine"
+
+.. stylebox:: highlight-section
+   :title: Release Summary
+
+   Titled highlight stylebox compiled with Aubergine classic title style.
 """,
         encoding="utf-8",
     )

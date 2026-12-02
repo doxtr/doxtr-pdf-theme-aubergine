@@ -23,23 +23,25 @@ jobs:
           swap-storage: true
 
       - uses: actions/checkout@v4
+        with:
+          lfs: true
 
       - name: Pull container image
-        run: docker pull doxtr/reactor:0.1.10
+        run: docker pull doxtr/reactor:latest
 
       - name: Run PDF theme tests (light + dark LuaLaTeX compile)
         run: |
           docker run --rm \
             -v ${{ github.workspace }}:/workspaces/docs \
             -w /workspaces/docs \
-            doxtr/reactor:0.1.10 \
+            doxtr/reactor:latest \
             bash -c '
               set -euo pipefail
               pip install --upgrade \
-                "doxtr-theme-core>=0.4.0" \
-                "doxtr-theme-aubergine>=0.1.1" \
-                "doxtr-pdf-theme-core>=2.1.0" \
-                "doxtr-html-theme-core>=0.4.0"
+                "doxtr-theme-core>=0.5.0" \
+                "doxtr-theme-aubergine>=0.1.2" \
+                "doxtr-pdf-theme-core>=2.2.0" \
+                "doxtr-html-theme-core>=0.4.1"
               pip install -e /workspaces/docs
               pip install pytest
               if ! python -c "import sphinx_needs" 2>/dev/null; then pip install sphinx-needs; fi

@@ -27,7 +27,7 @@ from doxtr_theme_core import (
     register_renderer,
 )
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 # Backward-compatible exported constants
 ORANGE = ORANGE_VIBRANT

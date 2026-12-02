@@ -1,2 +1,2 @@
 attach boxed title to top left={xshift=0pt, yshift=0pt},
-boxed title style={empty, left=1ex, right=0pt, arc=0pt, outer arc=0pt, topright=2pt, topleft=2pt}
+boxed title style={empty, left=1ex, right=0pt}

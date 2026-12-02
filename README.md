@@ -152,6 +152,17 @@ This package demonstrates the full pattern. The key ingredients are:
 For the complete guide with examples, see:
 **[Create a Child Theme — Walkthrough](https://github.com/doxtr/doxtr-pdf-theme-core#create-a-child-theme--walkthrough)**
 
+## Preview
+
+Rendered from [doxamples](https://github.com/doxtr/doxamples) with draft margin stamps enabled (`PREVIEW — YYYY-MM-DD — doxtr-pdf-theme-aubergine`).
+
+| Light PDF | Dark PDF |
+| --- | --- |
+| ![Aubergine PDF Light](previews/doxamples-pdf-aubergine-light.png) | ![Aubergine PDF Dark](previews/doxamples-pdf-aubergine-dark.png) |
+
+- **PDF (Light):** [`previews/doxamples-pdf-aubergine-light.pdf`](previews/doxamples-pdf-aubergine-light.pdf)
+- **PDF (Dark):** [`previews/doxamples-pdf-aubergine-dark.pdf`](previews/doxamples-pdf-aubergine-dark.pdf)
+
 ## License
 
 MIT

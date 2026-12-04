@@ -229,6 +229,11 @@ Aubergine Document
     tex_l = (out_light / "aub.tex").read_text(encoding="utf-8")
     tex_d = (out_dark / "aub.tex").read_text(encoding="utf-8")
     assert "Aubergine" in tex_l and "Aubergine" in tex_d
+    assert r"\defaultfontfeatures+[Ubuntu]" in tex_l
+    assert r"\defaultfontfeatures+[Ubuntu Mono]" in tex_l
+    assert "UprightFont=Ubuntu-Light.ttf" in tex_l
+    assert len(list(out_light.glob("Ubuntu*.ttf"))) == 12
+    assert len(list(out_dark.glob("Ubuntu*.ttf"))) == 12
     # Dark build sets distinct dark page background color in LaTeX preamble
     assert r"\pagecolor{ddpagebackground}" in tex_d
     assert r"\definecolor{ddpagebackground}" in tex_l
@@ -274,6 +279,15 @@ Aubergine Document
         )
         assert (out_light / "aub.pdf").stat().st_size > 1000
         assert (out_dark / "aub.pdf").stat().st_size > 1000
+        if shutil.which("pdffonts"):
+            pf = subprocess.run(
+                ["pdffonts", str(out_light / "aub.pdf")],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            assert "Ubuntu" in pf.stdout
+            assert "UbuntuMono" in pf.stdout
 
 
 def test_mix_and_match_foreign_html_and_shared_color_theme(tmp_path: Path) -> None:

@@ -1,0 +1,48 @@
+From: Doxtr PDF Theme Aubergine
+Subject: [PATCH] Fix folder container title bar to span full width
+
+The folder container's title tab was not being filled with the configured
+title_background_color because the boxed title style was set to 'empty'.
+Additionally, the title background only covered the tab area, not the full
+width of the folder's top bar.
+
+This patch:
+1. Changes the boxed title style to use the configured title_background_color
+2. Adds a fill operation to color the entire top bar area with title_background_color
+
+This allows themes to style the folder with a full-width colored title bar
+and use contrasting text colors for readability.
+
+---
+ doxtr_pdf_theme_core/latex_styles/container/folder.tex_t | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/doxtr_pdf_theme_core/latex_styles/container/folder.tex_t b/doxtr_pdf_theme_core/latex_styles/container/folder.tex_t
+index 1234567..abcdefg 100644
+--- a/doxtr_pdf_theme_core/latex_styles/container/folder.tex_t
++++ b/doxtr_pdf_theme_core/latex_styles/container/folder.tex_t
+@@ -4,6 +4,7 @@
+    - Drop fuzzy shadow for depth
+    - Title displayed inside the tab area (top-right, boxed title)
+    - Configurable colors, fonts, frame, shadow, and title positioning
++   - Title bar spans full width with title_background_color
+ #>
+ \definecolor{ddfoldercfg<< c_name >>}{cmyk}{<< c_conf.content_font_color_cmyk >>}
+ \definecolor{ddfoldercbg<< c_name >>}{cmyk}{<< c_conf.content_background_color_cmyk >>}
+@@ -39,8 +40,12 @@
+   <% endif %>
+   attach boxed title to top right=
+     {yshift=-0.25mm-\tcboxedtitleheight/2,yshifttext=2mm-\tcboxedtitleheight/2},
+-  boxed title style={empty,arc=0pt,outer arc=0pt,boxrule=0pt},
++  boxed title style={colback=ddfoldertbg<< c_name >>,colframe=ddfoldertbg<< c_name >>,arc=0pt,outer arc=0pt,boxrule=0pt},
+   frame code={
++    <# Fill the full-width title bar area first #>
++    \fill[ddfoldertbg<< c_name >>,rounded corners=2pt]
++      let \p1=($(title.north)-(frame.north)$) in
++      ([xshift=-0.2pt]frame.north west) rectangle ([yshift=\y1+0.2pt,xshift=0.2pt]frame.north east);
++    <# Draw the folder frame outline #>
+     \draw[ddfolderframe<< c_name >>,rounded corners=2pt,line width=<< c_conf.border_width >>]
+       let \p1=($(title.north)-(frame.north)$) in
+       (title.north) -- (title.north west) -- ++ (-\y1+0.2pt,-\y1+0.2pt) -|
+-- 
+2.39.0

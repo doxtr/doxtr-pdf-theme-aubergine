@@ -30,18 +30,30 @@ jobs:
         run: docker pull doxtr/reactor:latest
 
       - name: Run PDF theme tests (light + dark LuaLaTeX compile)
+        env:
+          DOXTR_DEV_REPO_TOKEN: ${{ secrets.DOXTR_DEV_REPO_TOKEN }}
         run: |
           docker run --rm \
+            -e DOXTR_DEV_REPO_TOKEN \
             -v ${{ github.workspace }}:/workspaces/docs \
             -w /workspaces/docs \
             doxtr/reactor:latest \
             bash -c '
               set -euo pipefail
-              pip install --upgrade \
-                "doxtr-theme-core>=0.5.0" \
-                "doxtr-theme-aubergine>=0.1.2" \
-                "doxtr-pdf-theme-core>=2.2.0" \
-                "doxtr-html-theme-core>=0.4.1"
+              if [ -n "${DOXTR_DEV_REPO_TOKEN:-}" ]; then
+                git config --global "url.https://x-access-token:${DOXTR_DEV_REPO_TOKEN}@github.com/doxtr/.insteadOf" "https://github.com/doxtr/"
+                pip install --force-reinstall --no-deps \
+                  "git+https://github.com/doxtr/doxtr-theme-core-dev.git@main" \
+                  "git+https://github.com/doxtr/doxtr-theme-aubergine-dev.git@main" \
+                  "git+https://github.com/doxtr/doxtr-pdf-theme-core-dev.git@main" \
+                  "git+https://github.com/doxtr/doxtr-html-theme-core-dev.git@main"
+              else
+                pip install --upgrade \
+                  "doxtr-theme-core>=0.5.0" \
+                  "doxtr-theme-aubergine>=0.1.1" \
+                  "doxtr-pdf-theme-core>=2.2.0" \
+                  "doxtr-html-theme-core>=0.4.1"
+              fi
               pip install -e /workspaces/docs
               pip install pytest
               if ! python -c "import sphinx_needs" 2>/dev/null; then pip install sphinx-needs; fi
